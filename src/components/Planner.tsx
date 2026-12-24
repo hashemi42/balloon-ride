@@ -231,7 +231,7 @@ export function Planner() {
   const canStart = Boolean(from && to && !problem);
   const start = () => {
     if (!from || !to) return;
-    track("route_drawn");
+    track("route_drawn", { country: s.draftCountry ?? s.focusCountry, stops: via.length });
     s.startFlight({ from, to, via, cruise: 350, country: s.draftCountry ?? s.focusCountry });
   };
 

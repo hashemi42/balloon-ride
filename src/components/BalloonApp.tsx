@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { t } from "@/lib/strings";
 import { decodeFlight } from "@/lib/share";
 import { useStore } from "@/lib/store";
-import { track } from "@/lib/track";
+import { flightData, track } from "@/lib/track";
 import { LookLayer, Rigging } from "./Basket";
 import { BasketRim, Dock } from "./FlightDeck";
 import { Hero } from "./Hero";
@@ -20,7 +20,7 @@ function useSharedLink() {
       const shared = decodeFlight(location.hash);
       if (!shared) return;
       history.replaceState(null, "", location.pathname);
-      track("link_opened");
+      track("link_opened", flightData(shared.route));
       useStore.getState().goHome();
       useStore.getState().openInvite(shared.route, shared.message);
     };

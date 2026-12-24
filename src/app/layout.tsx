@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 // Kept for messages written in Persian or Arabic script.
 import "@fontsource-variable/vazirmatn";
 import "./globals.css";
@@ -28,10 +29,24 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/** Umami counts visits without cookies. It only reports from the live site. */
+const UMAMI_WEBSITE_ID = "c007a86a-d1f7-44e7-8cdd-db5d3a0c8815";
+const LIVE_DOMAINS = "balloonride.app,www.balloonride.app";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script
+          src="https://cloud.umami.is/script.js"
+          data-website-id={UMAMI_WEBSITE_ID}
+          data-domains={LIVE_DOMAINS}
+          // A shared link keeps its route and message after the #: never send that.
+          data-exclude-hash="true"
+          strategy="afterInteractive"
+        />
+      </body>
     </html>
   );
 }

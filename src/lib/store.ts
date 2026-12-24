@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { FlightSim, MAX_STOPS } from "./flight";
 import { sound } from "./sound";
-import { track } from "./track";
+import { flightData, track } from "./track";
 import type { LatLngAlt, Route } from "./types";
 
 export type Phase = "welcome" | "invite" | "plan" | "flight" | "arrived";
@@ -218,7 +218,7 @@ export const useStore = create<State>((set, get) => ({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) sim.sway = 0;
     sound.start();
     sound.update(true, false);
-    track("flight_start");
+    track("flight_start", flightData(route));
     set({
       phase: "flight",
       mapWanted: true,
@@ -234,7 +234,8 @@ export const useStore = create<State>((set, get) => ({
   },
   finish: () => {
     sound.update(false, false);
-    track("flight_complete");
+    const { route } = get();
+    track("flight_complete", route ? flightData(route) : undefined);
     set({ phase: "arrived", playing: false, controlsHidden: false });
   },
 

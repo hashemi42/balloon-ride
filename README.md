@@ -70,6 +70,8 @@ Each event is one line in the server log, such as `balloon:flight_start`. Messag
 
 Events: `flight_start`, `flight_complete`, `route_drawn`, `link_copied`, `link_opened`, `gift_click`
 
+On the live site (`balloonride.app`) the same events also go to [Umami](https://cloud.umami.is), with page views. Umami uses no cookies. A flight event carries the tour's id (`paris`, `rome`, `newyork` or `custom`) and the take-off country; a drawn route carries its country and number of stops. Coordinates, messages and the part of a link after `#` are never sent. The website id is in `src/app/layout.tsx`.
+
 ## Limits of this version
 
 - Ground height comes only from the start and end points. If there is a mountain between them, fly higher.
