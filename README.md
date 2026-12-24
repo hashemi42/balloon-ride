@@ -1,0 +1,89 @@
+# Online balloon ride
+
+A test version, built with Next.js, TypeScript, Tailwind and Zustand.
+
+## Run it
+
+You need Node.js 22 or later.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open `http://localhost:3000`. Without a Google key you see a made-up town, so you can try every control first.
+
+## Use the real Google map
+
+1. Create a project in Google Cloud, connect billing, and turn on **Maps JavaScript API**.
+2. Create an API key. Under Application restrictions choose **Websites** and add `http://localhost:3000/*` and your own domain. Under API restrictions allow only Maps JavaScript API.
+3. Copy `.env.example` to `.env.local` and put the key in it.
+4. Run `npm run dev` again.
+
+**Before you publish:** lower the usage limits on the API's Quotas page, and create a budget alert in Billing. A budget alert only warns you; it does not stop the spending.
+
+## Keyboard shortcuts
+
+| Key | Action |
+|---|---|
+| Space | Pause or resume |
+| B (hold) | Burner: climb |
+| V (hold) | Vent: descend |
+| Arrow keys, or drag the view | Look around |
+| R, or double-click | Look ahead |
+| H | View only |
+
+## Structure
+
+| Path | Purpose |
+|---|---|
+| `src/lib/flight.ts` | Flight engine: speed, climb, landing, burner, sway |
+| `src/lib/presets.ts` | Ready-made flights and the city list. `via` lists the places a flight passes over |
+| `src/lib/path.ts` | The smooth line through take-off, stops and landing |
+| `src/lib/strings.ts` | All interface text |
+| `src/lib/map/` | Maps: `google.ts` (real), `demo.ts` (made up), `adapter.ts` (shared interface) |
+| `src/lib/share.ts` | Builds and reads share links |
+| `src/lib/store.ts` | App state |
+| `src/components/FlightDeck.tsx` | Control panel |
+| `src/components/Hero.tsx` | Looping film on the first screen |
+| `public/hero.mp4`, `public/hero.jpg` | The film (about 230 KB) and its still |
+| `src/components/Basket.tsx` | Burner, ropes and looking around |
+| `src/components/Planner.tsx` | Choosing your own route: search, take-off, landing, up to 5 stops, round trips |
+| `src/app/api/radio` | Finds local radio stations |
+| `src/app/api/places` | Place search and place names |
+| `src/app/api/track` | Counts test events in the server log |
+
+## The first-screen film
+
+The film is a 4-second clip played forward and then backward, so it loops with no jump. To make it again from a new clip:
+
+```bash
+ffmpeg -i clip.mp4 -filter_complex "[0:v]split[a][b];[b]reverse,trim=start_frame=1:end_frame=95,setpts=PTS-STARTPTS[r];[a][r]concat=n=2:v=1[v]" -map "[v]" -an -c:v libx264 -preset veryslow -crf 32 -pix_fmt yuv420p -movflags +faststart public/hero.mp4
+ffmpeg -i public/hero.mp4 -frames:v 1 -vf scale=960:-2 -q:v 7 public/hero.jpg
+```
+
+`end_frame` is the clip's frame count minus one. The map loads only after the visitor picks a flight or opens the route planner.
+
+## Test numbers
+
+Each event is one line in the server log, such as `balloon:flight_start`. Messages and routes are never logged.
+
+Events: `flight_start`, `flight_complete`, `route_drawn`, `link_copied`, `link_opened`, `gift_click`
+
+## Limits of this version
+
+- Ground height comes only from the start and end points. If there is a mountain between them, fly higher.
+- Your own routes can be 0.5 to 50 km long, measured along the stops.
+- Google's logo and credits at the bottom of the map must stay visible. The layout leaves room for them.
+- Place search uses the public Photon service (OpenStreetMap data). It is free but asks for fair use, and what a visitor types or taps is sent to it through your server. Move to a paid geocoder or your own Photon before real traffic.
+- Radio Browser is only a directory of stations. Check broadcast rights before you charge for the product.
+
+## Publish
+
+Push the project to GitHub, import it in Vercel, and add `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` under Environment Variables.
+
+```bash
+npm test
+npm run lint
+npm run build
+```
