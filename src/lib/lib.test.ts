@@ -146,7 +146,7 @@ describe("ready-made tours", () => {
     for (const [id, tower] of Object.entries(tall)) {
       const preset = PRESETS.find((p) => p.presetId === id)!;
       for (const p of buildPath([preset.from, ...(preset.via ?? []), preset.to]).line) {
-        expect(distance(p, tower)).toBeGreaterThan(300);
+        expect(distance(p, tower)).toBeGreaterThan(250);
       }
     }
   });

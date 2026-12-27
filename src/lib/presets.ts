@@ -71,13 +71,14 @@ export const PRESETS: Preset[] = [
     city: "London",
     path: "Big Ben, St Paul's, Tower Bridge",
     from: { lat: 51.50406, lng: -0.14117, alt: 7 },
-    // From Green Park along the Thames. The cruise height clears the City's
-    // towers; the Shard stays well to the side of the landing.
+    // From Green Park along the Thames. The last leg follows the river east,
+    // so Tower Bridge is ahead on the way down, with the Tower of London on
+    // the left. The cruise height clears the City's towers and the Shard.
     via: [
       { lat: 51.5007, lng: -0.1246, alt: 5 }, // Big Ben
       { lat: 51.5033, lng: -0.1196, alt: 5 }, // London Eye
       { lat: 51.5138, lng: -0.0984, alt: 15 }, // St Paul's Cathedral
-      { lat: 51.5081, lng: -0.0761, alt: 10 }, // Tower of London
+      { lat: 51.5079, lng: -0.0877, alt: 5 }, // London Bridge
     ],
     to: { lat: 51.50469, lng: -0.07777, alt: 5 },
     cruise: 380,
