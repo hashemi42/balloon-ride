@@ -65,6 +65,57 @@ export const PRESETS: Preset[] = [
     to: { lat: 40.7812, lng: -73.9666, alt: 33 },
     cruise: 620,
   },
+  {
+    presetId: "london",
+    country: "GB",
+    city: "London",
+    path: "Big Ben, St Paul's, Tower Bridge",
+    from: { lat: 51.50406, lng: -0.14117, alt: 7 },
+    // From Green Park along the Thames. The cruise height clears the City's
+    // towers; the Shard stays well to the side of the landing.
+    via: [
+      { lat: 51.5007, lng: -0.1246, alt: 5 }, // Big Ben
+      { lat: 51.5033, lng: -0.1196, alt: 5 }, // London Eye
+      { lat: 51.5138, lng: -0.0984, alt: 15 }, // St Paul's Cathedral
+      { lat: 51.5081, lng: -0.0761, alt: 10 }, // Tower of London
+    ],
+    to: { lat: 51.50469, lng: -0.07777, alt: 5 },
+    cruise: 380,
+  },
+  {
+    presetId: "barcelona",
+    country: "ES",
+    city: "Barcelona",
+    path: "Sagrada Família, La Rambla, the beach",
+    from: { lat: 41.38924, lng: 2.18642, alt: 7 },
+    // Up to the Sagrada Família, back down through the Eixample and along
+    // La Rambla, then out over the port to land on the sand.
+    via: [
+      { lat: 41.391, lng: 2.1806, alt: 10 }, // Arc de Triomf
+      { lat: 41.4036, lng: 2.1744, alt: 40 }, // Sagrada Família
+      { lat: 41.3953, lng: 2.1619, alt: 45 }, // Casa Milà
+      { lat: 41.387, lng: 2.17, alt: 15 }, // Plaça de Catalunya
+      { lat: 41.3758, lng: 2.1778, alt: 3 }, // Columbus Monument
+    ],
+    to: { lat: 41.37819, lng: 2.19223, alt: 4 },
+    cruise: 320,
+  },
+  {
+    presetId: "sydney",
+    country: "AU",
+    city: "Sydney",
+    path: "Opera House, Harbour Bridge",
+    from: { lat: -33.87258, lng: 151.21231, alt: 27 },
+    // From Hyde Park over the gardens, so the Opera House and the bridge come
+    // into view together, then across to the Barangaroo headland.
+    via: [
+      { lat: -33.8597, lng: 151.2225, alt: 5 }, // Mrs Macquarie's Point
+      { lat: -33.8568, lng: 151.2153, alt: 5 }, // Opera House
+      { lat: -33.8523, lng: 151.2107, alt: 0 }, // Harbour Bridge
+    ],
+    to: { lat: -33.856, lng: 151.20142, alt: 7 },
+    cruise: 350,
+  },
 ];
 
 export interface City extends LatLngAlt {

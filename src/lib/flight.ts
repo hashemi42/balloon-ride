@@ -18,7 +18,9 @@ const SAFE_LANDING = 110;
 /** Ground speed at 1×: the calm drift of a real balloon. */
 export const BASE_KMH = 30;
 /** Speed steps the rider can choose, as multiples of BASE_KMH. */
-export const SPEEDS = [1, 2, 4, 8];
+export const SPEEDS = [1, 2, 3, 4, 6, 8];
+/** A ready-made tour should reach its landing within about this long. */
+const TOUR_SECONDS = 270;
 /** Seconds of flight spent climbing out, coming down, and gathering speed. */
 const CLIMB_SECONDS = 40;
 const DESCENT_SECONDS = 50;
@@ -31,6 +33,17 @@ const TURN_RATE = 12;
 /** Flight length in seconds at 1× speed. */
 export function flightSeconds(route: Pick<Route, "from" | "to" | "via">): number {
   return Math.max(60, routeMetres(route) / (BASE_KMH / 3.6));
+}
+
+/**
+ * The speed a flight starts at. Most visitors watch for a minute or two, so a
+ * ready-made tour starts at the slowest speed that still lands in a few
+ * minutes. A route the visitor drew keeps the calm drift.
+ */
+export function tourSpeed(route: Pick<Route, "from" | "to" | "via" | "presetId">): number {
+  if (!route.presetId) return 1;
+  const seconds = flightSeconds(route);
+  return SPEEDS.find((speed) => seconds / speed <= TOUR_SECONDS) ?? SPEEDS[SPEEDS.length - 1];
 }
 
 /** Maps time progress to distance progress: ease in, constant, ease out. */

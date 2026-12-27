@@ -29,6 +29,8 @@ function toPlace({ geometry, properties: p = {} }: Feature): Place | null {
     lat,
     lng,
     country: country && /^[A-Z]{2}$/.test(country) ? country : undefined,
+    // A place that is itself a city has no `city` of its own.
+    city: (p.city ?? (p.type === "city" ? p.name : undefined) ?? p.county)?.slice(0, 60),
   };
 }
 

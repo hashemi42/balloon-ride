@@ -2,7 +2,7 @@
 
 import { ChevronRight, Route as RouteIcon } from "lucide-react";
 import { useState } from "react";
-import { flightSeconds } from "@/lib/flight";
+import { flightSeconds, tourSpeed } from "@/lib/flight";
 import { routeMetres } from "@/lib/path";
 import { formatNumber, t } from "@/lib/strings";
 import { PRESETS } from "@/lib/presets";
@@ -18,16 +18,17 @@ export function Welcome() {
   return (
     <section
       aria-label={t.title}
-      className="absolute inset-0 flex flex-col justify-end overflow-y-auto p-4 pb-6 sm:justify-center sm:p-12 lg:p-20"
+      className="absolute inset-0 flex flex-col overflow-y-auto p-4 pb-6 sm:p-12 lg:p-20"
     >
-      <div className="reveal w-full max-w-md">
+      {/* Auto margins, not justify-*: a list taller than the screen must still scroll from its top. */}
+      <div className="reveal mt-auto w-full max-w-md sm:my-auto lg:max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-flame">{t.title}</p>
         <h1 className="mt-3 font-display text-[2.6rem] leading-[1.02] font-medium tracking-tight sm:text-6xl">
           {t.headline}
         </h1>
         <p className="mt-3 max-w-xs text-lg text-white/85">{t.intro}</p>
         <div className="glass mt-6 rounded-3xl p-2">
-          <ul>
+          <ul className="lg:grid lg:grid-cols-2">
             {PRESETS.map((preset) => (
               <li key={preset.presetId}>
                 <button
@@ -42,7 +43,7 @@ export function Welcome() {
                   <span className="text-end text-sm whitespace-nowrap text-white/70 tabular-nums">
                     {formatNumber(km(preset), 1)} {t.km}
                     <span className="block">
-                      {Math.round(flightSeconds(preset) / 60)} {t.minutes}
+                      {Math.round(flightSeconds(preset) / tourSpeed(preset) / 60)} {t.minutes}
                     </span>
                   </span>
                   <ChevronRight

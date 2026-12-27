@@ -1,3 +1,4 @@
+import { routeMetres } from "./path";
 import type { Route } from "./types";
 
 export const EVENTS = [
@@ -17,6 +18,10 @@ export interface TrackData {
   route?: string;
   /** Two-letter country of the take-off, when known. */
   country?: string;
+  /** City of the take-off of a drawn route. Never a street or coordinates. */
+  city?: string;
+  /** Length of a drawn route, to the nearest kilometre. */
+  km?: number;
   /** How many places a drawn route passes. */
   stops?: number;
 }
@@ -27,9 +32,15 @@ declare global {
   }
 }
 
-export const flightData = (route: Pick<Route, "presetId" | "country">): TrackData => ({
+export const flightData = (route: Route): TrackData => ({
   route: route.presetId ?? "custom",
   ...(route.country && { country: route.country }),
+  // A drawn route is described coarsely: its city, its length and its stops.
+  ...(!route.presetId && {
+    ...(route.city && { city: route.city }),
+    km: Math.max(1, Math.round(routeMetres(route) / 1000)),
+    stops: route.via?.length ?? 0,
+  }),
 });
 
 /**

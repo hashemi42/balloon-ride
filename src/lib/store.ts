@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { FlightSim, MAX_STOPS } from "./flight";
+import { FlightSim, MAX_STOPS, tourSpeed } from "./flight";
 import { sound } from "./sound";
 import { flightData, track } from "./track";
 import type { LatLngAlt, Route } from "./types";
@@ -28,6 +28,8 @@ interface State {
   /** Names found for the chosen points, by position. */
   draftNames: Record<string, string>;
   draftCountry?: string;
+  /** City of the chosen take-off, for the anonymous counters. */
+  draftCity?: string;
   /** Where the camera rests outside a flight. */
   focus: LatLngAlt;
   focusCountry?: string;
@@ -60,7 +62,7 @@ interface State {
   addStop(): void;
   /** Makes the flight a round trip: it lands where it took off. */
   landAtTakeOff(): void;
-  nameDraft(point: LatLngAlt, name: string, country?: string): void;
+  nameDraft(point: LatLngAlt, name: string, country?: string, city?: string): void;
   startFlight(route: Route): void;
   finish(): void;
   setPlaying(playing: boolean): void;
@@ -94,6 +96,7 @@ const EMPTY_DRAFT = {
   draftActive: "from" as End,
   draftNames: {},
   draftCountry: undefined,
+  draftCity: undefined,
 };
 
 const EMPTY_HUD: Hud = {
@@ -181,7 +184,7 @@ export const useStore = create<State>((set, get) => ({
   },
   setDraftActive: (draftActive) => set({ draftActive }),
   clearPoint: (end) => {
-    if (end === "from") set({ draftFrom: null, draftActive: end, draftCountry: undefined });
+    if (end === "from") set({ draftFrom: null, draftActive: end, draftCountry: undefined, draftCity: undefined });
     else if (end === "to") set({ draftTo: null, draftActive: end });
     else set({ draftVia: get().draftVia.filter((_, i) => i !== end), draftActive: "to" });
   },
@@ -192,6 +195,7 @@ export const useStore = create<State>((set, get) => ({
       draftTo: draftFrom,
       draftVia: [...draftVia].reverse(),
       draftCountry: undefined,
+      draftCity: undefined,
     });
   },
   addStop: () => {
@@ -204,17 +208,19 @@ export const useStore = create<State>((set, get) => ({
     // A round trip needs somewhere to go, so ask for a stop straight away.
     set({ draftTo: { ...draftFrom }, draftActive: draftVia.length ? "to" : 0 });
   },
-  nameDraft: (point, name, country) => {
+  nameDraft: (point, name, country, city) => {
     const s = get();
     const key = pointKey(point);
     set({
       draftNames: { ...s.draftNames, [key]: name },
-      ...(s.draftFrom && pointKey(s.draftFrom) === key && { draftCountry: country }),
+      ...(s.draftFrom && pointKey(s.draftFrom) === key && { draftCountry: country, draftCity: city }),
     });
   },
 
   startFlight: (route) => {
     const sim = new FlightSim(route);
+    // A ready-made tour starts brisk enough to reach its landing; the visitor can slow it.
+    sim.speed = tourSpeed(route);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) sim.sway = 0;
     sound.start();
     sound.update(true, false);
@@ -225,7 +231,7 @@ export const useStore = create<State>((set, get) => ({
       route,
       sim,
       playing: true,
-      speed: 1,
+      speed: sim.speed,
       cruise: sim.cruise,
       controlsHidden: false,
       shareOpen: false,

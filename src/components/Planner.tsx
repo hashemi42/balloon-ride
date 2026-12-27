@@ -8,7 +8,7 @@ import { routeMetres } from "@/lib/path";
 import { CITIES } from "@/lib/presets";
 import { type End, pointKey, useStore } from "@/lib/store";
 import { formatNumber, t } from "@/lib/strings";
-import { track } from "@/lib/track";
+import { flightData, track } from "@/lib/track";
 import type { LatLngAlt, Place } from "@/lib/types";
 import { IconButton, Primary } from "./ui";
 
@@ -23,9 +23,9 @@ function usePlaceName(point: LatLngAlt | null) {
       .then((data: { place?: Place | null } | null) => {
         const place = data?.place;
         if (!place) return;
-        const city = place.detail.split(", ")[0];
+        const city = place.city ?? place.detail.split(", ")[0];
         const name = city && city !== place.label ? `${place.label}, ${city}` : place.label;
-        useStore.getState().nameDraft(point, name, place.country);
+        useStore.getState().nameDraft(point, name, place.country, place.city);
       })
       .catch(() => {
         // No name is fine: the row shows the coordinates instead.
@@ -231,8 +231,9 @@ export function Planner() {
   const canStart = Boolean(from && to && !problem);
   const start = () => {
     if (!from || !to) return;
-    track("route_drawn", { country: s.draftCountry ?? s.focusCountry, stops: via.length });
-    s.startFlight({ from, to, via, cruise: 350, country: s.draftCountry ?? s.focusCountry });
+    const route = { from, to, via, cruise: 350, country: s.draftCountry ?? s.focusCountry, city: s.draftCity };
+    track("route_drawn", flightData(route));
+    s.startFlight(route);
   };
 
   // A ground height we already know nearby lets the camera come in closer.

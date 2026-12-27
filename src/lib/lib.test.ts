@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { FlightSim, travelled } from "./flight";
+import { FlightSim, flightSeconds, SPEEDS, tourSpeed, travelled } from "./flight";
 import { bearing, distance, interpolate } from "./geo";
 import { buildPath, routeMetres } from "./path";
 import { PRESETS } from "./presets";
 import { decodeFlight, encodeFlight } from "./share";
+import { flightData } from "./track";
 
 const [paris] = PRESETS;
 
@@ -121,6 +122,45 @@ describe("route with stops", () => {
       last = pose;
     }
     expect(distance(last, paris.from)).toBeLessThan(5);
+  });
+});
+
+describe("ready-made tours", () => {
+  it("start fast enough to land within a few minutes", () => {
+    for (const preset of PRESETS) {
+      const speed = tourSpeed(preset);
+      expect(SPEEDS).toContain(speed);
+      expect(flightSeconds(preset) / speed).toBeLessThanOrEqual(270);
+      // Not rushed either: nobody is flung across a city in a minute.
+      expect(flightSeconds(preset) / speed).toBeGreaterThan(120);
+    }
+  });
+  it("leave a route the visitor drew at the calm drift", () => {
+    expect(tourSpeed({ from: paris.from, to: paris.to, via: paris.via })).toBe(1);
+  });
+  it("keep clear of towers that reach the cruise height", () => {
+    const tall = {
+      london: { lat: 51.5045, lng: -0.0865 }, // the Shard
+      sydney: { lat: -33.8704, lng: 151.2089 }, // Sydney Tower
+    };
+    for (const [id, tower] of Object.entries(tall)) {
+      const preset = PRESETS.find((p) => p.presetId === id)!;
+      for (const p of buildPath([preset.from, ...(preset.via ?? []), preset.to]).line) {
+        expect(distance(p, tower)).toBeGreaterThan(300);
+      }
+    }
+  });
+});
+
+describe("what is counted", () => {
+  it("says only the tour for a ready-made flight", () => {
+    expect(flightData(paris)).toEqual({ route: "paris", country: "FR" });
+  });
+  it("describes a drawn route by city, length and stops, never by position", () => {
+    const drawn = { from: paris.from, to: paris.to, via: [paris.via![0]], cruise: 350, country: "FR", city: "Paris" };
+    const data = flightData(drawn);
+    expect(data).toEqual({ route: "custom", country: "FR", city: "Paris", km: 5, stops: 1 });
+    expect(JSON.stringify(data)).not.toMatch(/48\.|2\.3/);
   });
 });
 

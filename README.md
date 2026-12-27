@@ -70,12 +70,13 @@ Each event is one line in the server log, such as `balloon:flight_start`. Messag
 
 Events: `flight_start`, `flight_complete`, `route_drawn`, `link_copied`, `link_opened`, `gift_click`
 
-On the live site (`balloonride.app`) the same events also go to [Umami](https://cloud.umami.is), with page views. Umami uses no cookies. A flight event carries the tour's id (`paris`, `rome`, `newyork` or `custom`) and the take-off country; a drawn route carries its country and number of stops. Coordinates, messages and the part of a link after `#` are never sent. The website id is in `src/app/layout.tsx`.
+On the live site (`balloonride.app`) the same events also go to [Umami](https://cloud.umami.is), with page views. Umami uses no cookies. A flight event carries the tour's id (`paris`, `rome`, `newyork`, `london`, `barcelona`, `sydney` or `custom`) and the take-off country. A route the visitor drew also carries the take-off city, its length to the nearest kilometre and its number of stops. Coordinates, messages and the part of a link after `#` are never sent. The website id is in `src/app/layout.tsx`.
 
 ## Limits of this version
 
 - Ground height comes only from the start and end points. If there is a mountain between them, fly higher.
 - Your own routes can be 0.5 to 50 km long, measured along the stops.
+- A ready-made tour starts at the slowest speed that lands within about four and a half minutes (60 to 120 km/h); a drawn route starts at 30 km/h. The visitor can change either.
 - Google's logo and credits at the bottom of the map must stay visible. The layout leaves room for them.
 - Place search uses the public Photon service (OpenStreetMap data). It is free but asks for fair use, and what a visitor types or taps is sent to it through your server. Move to a paid geocoder or your own Photon before real traffic.
 - Radio Browser is only a directory of stations. Check broadcast rights before you charge for the product.

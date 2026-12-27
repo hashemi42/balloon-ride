@@ -16,6 +16,8 @@ export interface Route {
   presetId?: string;
   /** ISO country code; helps the radio search. */
   country?: string;
+  /** City of the take-off of a drawn route. Only counted, never shown. */
+  city?: string;
 }
 
 export interface Pose {
@@ -45,4 +47,5 @@ export interface Place {
   lat: number;
   lng: number;
   country?: string;
+  city?: string;
 }
