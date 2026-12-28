@@ -9,6 +9,7 @@ import { PRESETS } from "@/lib/presets";
 import { useStore } from "@/lib/store";
 import { track } from "@/lib/track";
 import type { Route } from "@/lib/types";
+import { Flag } from "./Flag";
 import { Panel, Primary, Secondary } from "./ui";
 
 const km = (route: Pick<Route, "from" | "to" | "via">) => routeMetres(route) / 1000;
@@ -21,14 +22,15 @@ export function Welcome() {
       className="absolute inset-0 flex flex-col overflow-y-auto p-4 pb-6 sm:p-12 lg:p-20"
     >
       {/* Auto margins, not justify-*: a list taller than the screen must still scroll from its top. */}
-      <div className="reveal mt-auto w-full max-w-md sm:my-auto lg:max-w-2xl">
+      <div className="reveal mt-auto w-full max-w-md sm:my-auto">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-flame">{t.title}</p>
         <h1 className="mt-3 font-display text-[2.6rem] leading-[1.02] font-medium tracking-tight sm:text-6xl">
           {t.headline}
         </h1>
         <p className="mt-3 max-w-xs text-lg text-white/85">{t.intro}</p>
         <div className="glass mt-6 rounded-3xl p-2">
-          <ul className="lg:grid lg:grid-cols-2">
+          {/* About four and a half rows show, so the cut row says there is more to scroll. */}
+          <ul className="tours max-h-[min(19.5rem,42dvh)] overflow-y-auto overscroll-contain pb-3">
             {PRESETS.map((preset) => (
               <li key={preset.presetId}>
                 <button
@@ -36,6 +38,7 @@ export function Welcome() {
                   onClick={() => startFlight(preset)}
                   className="group flex min-h-16 w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-start transition-colors hover:bg-white/10"
                 >
+                  <Flag country={preset.country} />
                   <span className="min-w-0 flex-1">
                     <span className="block font-display text-xl">{preset.city}</span>
                     <span className="block text-sm text-white/70">{preset.path}</span>

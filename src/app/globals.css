@@ -310,3 +310,10 @@ input[type="range"].trip {
     animation: none;
   }
 }
+
+/* The list of tours: a thin scrollbar and a soft fade where it is cut off. */
+.tours {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
+}
