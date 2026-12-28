@@ -30,7 +30,7 @@ export function Welcome() {
         <p className="mt-3 max-w-xs text-lg text-white/85">{t.intro}</p>
         <div className="glass mt-6 rounded-3xl p-2">
           {/* About four and a half rows show, so the cut row says there is more to scroll. */}
-          <ul className="tours max-h-[min(19.5rem,42dvh)] overflow-y-auto overscroll-contain pb-3">
+          <ul className="tours max-h-[min(19.5rem,46dvh)] overflow-y-auto overscroll-contain pb-3">
             {PRESETS.map((preset) => (
               <li key={preset.presetId}>
                 <button
