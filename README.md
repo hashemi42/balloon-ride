@@ -1,6 +1,22 @@
-# Online balloon ride
+# Balloon Ride
 
-A test version, built with Next.js, TypeScript, Tailwind and Zustand.
+Float over a real city in a hot-air balloon, seen from inside the basket.
+
+**Try it: [balloonride.app](https://balloonride.app)** (free, no signup)
+
+![Coming down over the Champ de Mars with the Eiffel Tower ahead](docs/paris.jpg)
+
+- **Six tours** past the sights of Paris, Rome, New York, London, Barcelona and Sydney. Each takes off from a park and lands on open ground, with the landmark saved for the final approach.
+- **Your own route**: search a place, tap a take-off and a landing, add up to five stops, or fly a round trip.
+- **Local radio** from the country you are flying over, fading in as you climb.
+- **A burner and a vent** to climb and descend, a speed control, and a look-around by dragging.
+- **A link for every flight**, so you can send one to someone with a short message.
+
+It runs on Google's photorealistic 3D map. Without a Google key it falls back to a made-up town, so you can run and change everything first.
+
+![The welcome screen with the list of tours](docs/welcome.jpg)
+
+Built with Next.js, TypeScript, Tailwind and Zustand.
 
 ## Run it
 
@@ -90,3 +106,12 @@ npm test
 npm run lint
 npm run build
 ```
+
+## Licence and credits
+
+The code is under the [MIT licence](LICENSE).
+
+- Map imagery: Google Maps Platform. You need your own key, and Google's terms apply to what you build with it.
+- Radio: stations found through [Radio Browser](https://www.radio-browser.info); each stream belongs to its broadcaster.
+- Place search: [Photon](https://photon.komoot.io) on OpenStreetMap data.
+- Fonts: Fraunces and DM Sans, under the SIL Open Font Licence (see `src/app/fonts`).
